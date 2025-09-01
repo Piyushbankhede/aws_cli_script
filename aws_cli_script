@@ -1,0 +1,9 @@
+aws iam list-users --query 'Users[*].UserName' --output text | tr '\t' '\n' | while read user; do
+  echo "Checking keys for user: $user"
+  aws iam list-access-keys --user-name $user --query 'AccessKeyMetadata[*].[AccessKeyId,CreateDate]' --output text | while read key_id create_date; do
+    age=$(( ( $(date +%s) - $(date -d $create_date +%s) ) / 86400 ))
+    if [ $age -gt 90 ]; then
+      echo "User: $user | Key: $key_id | Age: $age days (Older than 90 days)"
+    fi
+  done
+done
